@@ -84,7 +84,7 @@ npm run update
 If you host ArixVM inside a Pterodactyl/Pelican Node.js egg (`nodejs_22`), use this startup command so `better-sqlite3` and `sqlite3` build cleanly and `cloudflare.js` is optional:
 
 ```bash
-if [[ -d .git ]] && [[ ${AUTO_UPDATE} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install --omit=dev --foreground-scripts; /usr/local/bin/npm rebuild better-sqlite3 sqlite3 --foreground-scripts; fi; if [ -f /home/container/cloudflare.js ]; then /usr/local/bin/node /home/container/cloudflare.js & fi; /usr/local/bin/node "/home/container/${MAIN_FILE}" ${NODE_ARGS}
+if [[ -d .git ]] && [[ ${AUTO_UPDATE} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNNODE_PACKAGES} ]]; then /usr/local/bin/npm uninstall ${UNNODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install-scripts approve better-sqlite3 sqlite3 2>/dev/null || true; /usr/local/bin/npm install --omit=dev; /usr/local/bin/npm rebuild better-sqlite3 sqlite3; fi; if [ -f /home/container/cloudflare.js ]; then /usr/local/bin/node /home/container/cloudflare.js & fi; /usr/local/bin/node "/home/container/${MAIN_FILE}" ${NODE_ARGS}
 ```
 
 ---
