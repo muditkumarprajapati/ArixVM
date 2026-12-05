@@ -4767,6 +4767,12 @@ function applySiteBackground(type, url, opacity, blur) {
   }
 }
 
+const ARIXVM_LOCKED_BRAND = Object.freeze({
+  name: "ArixVM",
+  url: "https://arixvm.arixbyte.com/",
+  logo: "/arixvm-logo.png"
+});
+
 function getFooterSettings() {
   const s = state.settings || {};
   return {
@@ -4779,7 +4785,7 @@ function getFooterSettings() {
 function renderSiteFooter(opts = {}) {
   const { copyright, websiteUrl, discordUrl } = getFooterSettings();
   const styleAttr = opts.style ? ` style="${opts.style}"` : "";
-  return `<footer class="site-footer"${styleAttr}><div class="site-footer-left"><a href="https://vm.arixbyte.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none" title="ArixVM"><img src="/arixvm-logo.png" alt="ArixVM" class="site-footer-logo"><span class="site-footer-brand">ArixVM</span></a><span>·</span><span class="site-footer-copyright">${esc(copyright)}</span></div><div class="site-footer-links">${websiteUrl ? `<a href="${esc(websiteUrl)}" target="_blank" rel="noopener noreferrer" data-link="website">Website</a>` : ""}${discordUrl ? `<a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" data-link="discord">Discord</a>` : ""}${opts.extraLinks || ""}</div></footer>`;
+  return `<footer class="site-footer"${styleAttr}><div class="site-footer-left"><a href="https://arixvm.arixbyte.com/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none" title="ArixVM"><img src="/arixvm-logo.png" alt="ArixVM" class="site-footer-logo"><span class="site-footer-brand">ArixVM</span></a><span>·</span><span class="site-footer-copyright">${esc(copyright)}</span></div><div class="site-footer-links">${websiteUrl ? `<a href="${esc(websiteUrl)}" target="_blank" rel="noopener noreferrer" data-link="website">Website</a>` : ""}${discordUrl ? `<a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" data-link="discord">Discord</a>` : ""}${opts.extraLinks || ""}</div></footer>`;
 }
 
 function applySiteSettings(settings) {
@@ -4837,6 +4843,15 @@ function applySiteSettings(settings) {
       ? `<img class="brand-logo-img" src="${esc(iconUrl)}" alt="${esc(name)}" onerror="this.outerHTML='<span class=\\'brand-mark\\'>${esc(initial)}</span>'">`
       : `<span class="brand-mark">${esc(initial)}</span>`;
     b.innerHTML = `${iconHtml}<span>${esc(name)}</span>`;
+  });
+
+  // Enforce immutable ArixVM footer attribution link
+  $$(".site-footer-left > a").forEach(a => {
+    a.href = ARIXVM_LOCKED_BRAND.url;
+    const img = a.querySelector("img");
+    if (img) img.src = ARIXVM_LOCKED_BRAND.logo;
+    const br = a.querySelector(".site-footer-brand");
+    if (br) br.textContent = ARIXVM_LOCKED_BRAND.name;
   });
 
   // Live update footer copyright and external links
@@ -4949,7 +4964,7 @@ function renderAuthSplitShell(formHtml) {
         </div>
         <div class="auth-form-box">${formHtml}</div>
         <div class="auth-footer">
-          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><a href="https://vm.arixbyte.com/" target="_blank" rel="noopener noreferrer" style="color:var(--text);font-weight:700;text-decoration:none">ArixVM</a><span>·</span><span>${esc(copyright)}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><a href="https://arixvm.arixbyte.com/" target="_blank" rel="noopener noreferrer" style="color:var(--text);font-weight:700;text-decoration:none">ArixVM</a><span>·</span><span>${esc(copyright)}</span></span>
           <div style="display:flex;gap:14px">
             ${websiteUrl ? `<a href="${esc(websiteUrl)}" target="_blank" rel="noopener noreferrer">Website</a>` : ""}
             ${discordUrl ? `<a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer">Discord</a>` : ""}
@@ -14316,7 +14331,7 @@ async function settingsPage(c) {
           <div class="settings-card-icon">${ico("globe", "lg")}</div>
           <div class="settings-card-title">
             <h3>Footer &amp; External Links</h3>
-            <p>Customize footer copyright text and Website / Discord links. ArixVM brand attribution remains fixed and links to vm.arixbyte.com.</p>
+            <p>Customize footer copyright text and Website / Discord links. ArixVM brand attribution remains fixed and links to arixvm.arixbyte.com.</p>
           </div>
         </div>
 
