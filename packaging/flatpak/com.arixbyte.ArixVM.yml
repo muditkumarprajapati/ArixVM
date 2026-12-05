@@ -1,0 +1,50 @@
+app-id: com.arixbyte.ArixVM
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node20
+command: arixvm-launcher
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+
+modules:
+  - name: nodejs
+    buildsystem: simple
+    build-commands:
+      - /usr/lib/sdk/node20/install.sh
+
+  - name: arixvm
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/arixvm /app/bin /app/share/icons/hicolor/256x256/apps /app/share/applications
+      - cp -r app.js index.html package.json package-lock.json bin public scripts .env.example /app/arixvm/
+      - cd /app/arixvm && npm install --omit=dev
+      - |
+        cat <<'EOF' > /app/bin/arixvm-launcher
+        #!/usr/bin/env bash
+        export PATH="/app/bin:$PATH"
+        mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/arixvm"
+        cd /app/arixvm
+        export DB_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/arixvm/arixvm.sqlite"
+        exec node /app/arixvm/app.js "$@"
+        EOF
+      - chmod +x /app/bin/arixvm-launcher
+      - install -Dm644 public/arixvm-logo.png /app/share/icons/hicolor/256x256/apps/com.arixbyte.ArixVM.png
+      - |
+        cat <<'EOF' > /app/share/applications/com.arixbyte.ArixVM.desktop
+        [Desktop Entry]
+        Name=ArixVM
+        Comment=Proxmox VE VPS & Container Management Panel
+        Exec=arixvm-launcher
+        Icon=com.arixbyte.ArixVM
+        Terminal=true
+        Type=Application
+        Categories=System;Network;
+        EOF
+    sources:
+      - type: dir
+        path: ../..

@@ -105,6 +105,33 @@ Interactive menu options:
 
 ---
 
+### Method 3: npm, Docker (GHCR) & Flatpak
+
+#### npm CLI
+```bash
+npm install -g arixvm
+arixvm setup
+arixvm start
+```
+
+#### Docker / GitHub Container Registry
+```bash
+docker run -d --name arixvm \
+  -p 3001:3001 \
+  -v arixvm_data:/app/data \
+  -e SESSION_SECRET=change-this-to-a-random-64-char-secret \
+  -e ENCRYPTION_KEY=change-this-to-a-random-64-char-secret \
+  ghcr.io/muditkumarprajapati/arixvm:latest
+```
+
+#### Flatpak
+```bash
+flatpak-builder --user --install --force-clean build-dir packaging/flatpak/com.arixbyte.ArixVM.yml
+flatpak run com.arixbyte.ArixVM
+```
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |

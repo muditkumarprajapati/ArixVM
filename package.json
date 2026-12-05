@@ -4,6 +4,24 @@
   "private": false,
   "description": "ArixVM — Proxmox VE VPS & Container Management Panel",
   "main": "app.js",
+  "bin": {
+    "arixvm": "bin/arixvm.js"
+  },
+  "files": [
+    "app.js",
+    "index.html",
+    "bin/",
+    "public/",
+    "scripts/",
+    ".env.example",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://arixvm.arixbyte.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/muditkumarprajapati/ArixVM.git"
+  },
   "scripts": {
     "start": "node app.js",
     "setup": "node scripts/setup.js",
