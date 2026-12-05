@@ -1,18 +1,63 @@
-# ArixVM — Proxmox VPS Management Panel
+<div align="center">
 
-A modern, self-hosted **Proxmox VE** virtual machine and LXC container management panel built with **Node.js, Express, SQLite, and Socket.IO**.
+<img src="public/arixvm-logo.png" alt="ArixVM Logo" width="84" height="84" />
+
+# ArixVM
+
+**The Next-Gen Proxmox VE VPS & Container Management Panel**
+
+[![Release](https://img.shields.io/github/v/release/muditkumarprajapati/ArixVM?style=flat-square&color=111827&label=Release)](https://github.com/muditkumarprajapati/ArixVM/releases)
+[![Stars](https://img.shields.io/github/stars/muditkumarprajapati/ArixVM?style=flat-square&color=111827)](https://github.com/muditkumarprajapati/ArixVM/stargazers)
+[![Forks](https://img.shields.io/github/forks/muditkumarprajapati/ArixVM?style=flat-square&color=111827)](https://github.com/muditkumarprajapati/ArixVM/network/members)
+[![Issues](https://img.shields.io/github/issues/muditkumarprajapati/ArixVM?style=flat-square&color=111827)](https://github.com/muditkumarprajapati/ArixVM/issues)
+[![License](https://img.shields.io/github/license/muditkumarprajapati/ArixVM?style=flat-square&color=111827)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%2F%2020%20LTS-16a34a?style=flat-square)](https://nodejs.org/)
+[![Proxmox VE](https://img.shields.io/badge/Proxmox%20VE-7.x%20%2F%208.x%2B-E57000?style=flat-square)](https://www.proxmox.com/)
+
+[Website](https://arixvm.arixbyte.com) · [Live Preview](https://vm.arixbyte.com) · [Download ZIP](https://github.com/muditkumarprajapati/ArixVM/archive/refs/heads/main.zip) · [Releases](https://github.com/muditkumarprajapati/ArixVM/releases) · [Discord](https://discord.arixbyte.com)
+
+</div>
 
 ---
 
-## Features
+## Overview
 
-- **Multi-Node Cluster Management**: Connect and monitor multiple Proxmox VE nodes with encrypted API credentials.
-- **Full QEMU/KVM & LXC Lifecycle**: Start, stop, shutdown, reboot, reset, clone, resize disks, edit specs, and reinstall OS.
-- **Interactive Web Console**: Built-in xterm.js terminal proxy over WebSockets.
-- **User Discord Webhooks**: Users can connect Discord webhooks and view start/stop, OS reinstall, and expiry notifications.
-- **Dedicated IP Pools & Expiration Lifecycle**: Automated IPv4/IPv6 pool assignment and scheduled expiration/suspension.
-- **REST API & Scoped API Keys**: AES-256-GCM encrypted API keys (`arixvm_live_...`) with granular scopes and CIDR whitelisting.
-- **Built-in Cloudflare Tunnel & Auto-Update Checker**: Configure `CLOUDFLARE_TUNNEL_TOKEN` in `.env` and receive automatic outdated-panel alerts.
+**ArixVM** is a free, open-source, self-hosted **Proxmox VE** control panel built with **Node.js, Express, SQLite, and Socket.IO**. Engineered for speed and clarity in both **Light** and **Pure-Black Dark** themes, it gives hosting providers and homelab operators complete control over KVM virtual machines and LXC containers.
+
+| Resource | Link |
+| --- | --- |
+| **Website** | [https://arixvm.arixbyte.com](https://arixvm.arixbyte.com) |
+| **Live Preview** | [https://vm.arixbyte.com](https://vm.arixbyte.com) |
+| **Community & Support** | [https://discord.arixbyte.com](https://discord.arixbyte.com) |
+
+---
+
+## Screenshots
+
+### Overview Dashboard (Dark & Light)
+<p align="center">
+  <img src="docs/screenshots/panel-overview-dark.png" alt="ArixVM Overview Dark" width="49%" />
+  <img src="docs/screenshots/panel-overview-light.png" alt="ArixVM Overview Light" width="49%" />
+</p>
+
+### Virtual Servers, 4-Step Deploy Wizard & User Discord Webhooks
+<p align="center">
+  <img src="docs/screenshots/panel-servers-dark.png" alt="Virtual Servers" width="32%" />
+  <img src="docs/screenshots/panel-create-dark.png" alt="Deploy Virtual Server" width="32%" />
+  <img src="docs/screenshots/panel-webhooks-dark.png" alt="User Discord Webhooks" width="32%" />
+</p>
+
+---
+
+## Key Features
+
+- **Multi-Node Proxmox VE Cluster**: Connect and monitor multiple Proxmox VE nodes with **AES-256-GCM** encrypted API tokens.
+- **Full KVM & LXC Lifecycle**: Start, stop, shutdown, reboot, reset, clone, resize disks, edit CPU/RAM specs, manage snapshots/backups, and reinstall OS.
+- **Interactive Web Console**: Built-in `xterm.js` terminal & VNC WebSocket proxy directly in the browser.
+- **User Discord Webhooks**: Users can connect Discord webhooks and view logs for start, stop, OS reinstalls, 24h expiry warnings, and auto-suspensions.
+- **Dedicated IP Pools & Expiry Worker**: Automated IPv4/IPv6 pool assignment and scheduled expiration/suspension lifecycle.
+- **Scoped REST API Keys**: Generate `arixvm_live_` API keys with granular scopes, rate limits, and CIDR IP whitelisting.
+- **Built-in Cloudflare Tunnel & Auto-Updater**: Set `CLOUDFLARE_TUNNEL_TOKEN` in `.env` and update cleanly with `npm run update`.
 
 ---
 
@@ -21,7 +66,7 @@ A modern, self-hosted **Proxmox VE** virtual machine and LXC container managemen
 ### Method 1: Download ZIP / Direct Node.js Server
 
 1. [Download the latest ZIP](https://github.com/muditkumarprajapati/ArixVM/archive/refs/heads/main.zip) (or `git clone https://github.com/muditkumarprajapati/ArixVM.git`) and extract it.
-2. Install dependencies and run the interactive terminal setup wizard (configures Port, Domain, optional Cloudflare Tunnel Token, `.env`, and Admin account):
+2. Install dependencies and run the interactive terminal setup wizard (prompts for Port, Domain, optional `CLOUDFLARE_TUNNEL_TOKEN`, and Admin credentials):
 
 ```bash
 npm install --omit=dev
@@ -29,10 +74,7 @@ npm run setup
 npm start
 ```
 
-> You can also edit `.env` manually (copy `.env.example` to `.env`) and set `CLOUDFLARE_TUNNEL_TOKEN=...` to launch your Cloudflare Tunnel automatically when `npm start` runs.
-
-#### Checking & Updating (Method 1)
-When a newer version is released on GitHub, ArixVM prints an update notice in your terminal and in **Settings**. Update in one command while preserving `.env` and `data/`:
+When a newer version is released, ArixVM alerts you in the terminal and in **Settings**. Update in one command while preserving `.env` and `data/`:
 
 ```bash
 npm run update
@@ -40,16 +82,37 @@ npm run update
 
 ---
 
-### Method 2: One-Line Linux Installer (Pterodactyl-Style)
+### Method 2: One-Line Linux Installer (`install.sh`)
 
-Run the interactive installer as `root` on Ubuntu/Debian/RHEL:
+Run as `root` on Ubuntu, Debian, or RHEL-based servers:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/muditkumarprajapati/ArixVM/main/install.sh)
 ```
 
-Menu options:
-1. **Install Dependencies** — Installs Node.js 20 LTS, build tools, SQLite, Nginx, Certbot, and optional `cloudflared`.
-2. **Install Control Panel (ArixVM)** — Prompts for install path, port, domain/FQDN, Nginx+SSL or Cloudflare Tunnel Token, and your initial Admin username/email/password, then sets up `arixvm.service`.
-3. **Update ArixVM** — Backs up `.env` and `data/`, pulls the latest release, updates dependencies, and restarts `arixvm.service`.
-4. **Uninstall ArixVM** — Stops/removes `arixvm.service`, Nginx vhost, and optionally panel files.
+Interactive menu options:
+1. **Install Dependencies** — Node.js 20 LTS, build tools, SQLite, Nginx, Certbot, and optional `cloudflared`.
+2. **Install Control Panel (ArixVM)** — Prompts for install path, port, domain/FQDN, Nginx+SSL or Cloudflare Tunnel Token, and Admin credentials, then creates `arixvm.service`.
+3. **Update ArixVM** — Backs up `.env` and `data/`, pulls the latest release, and restarts `arixvm.service`.
+4. **Uninstall ArixVM** — Cleanly stops/removes `arixvm.service` and optional Nginx configuration.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Backend** | Node.js, Express, Socket.IO, `ws` |
+| **Database** | SQLite (`better-sqlite3`, zero external DB required) |
+| **Security** | AES-256-GCM encryption, CSRF protection, Helmet, Rate Limiting |
+| **Frontend** | Vanilla HTML/CSS/JS, Geist & Geist Mono, `xterm.js` |
+
+---
+
+<div align="center">
+
+**Built by Mudit Kumar · Copyright © 2023–2026 ArixByte Studios**
+
+For support or help, join our [Discord](https://discord.arixbyte.com).
+
+</div>
