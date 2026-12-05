@@ -1,6 +1,6 @@
 {
   "name": "arixvm",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "private": false,
   "description": "ArixVM — Proxmox VE VPS & Container Management Panel",
   "main": "app.js",
