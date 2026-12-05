@@ -1973,7 +1973,8 @@ function getSettings() {
       res[r.key] = r.value;
     }
     res.site_icon_url = res.site_icon || "";
-    res.site_favicon_url = res.site_favicon || "";
+    if (!res.site_favicon || res.site_favicon === "/favicon.ico") res.site_favicon = "/arixvm-logo.png";
+    res.site_favicon_url = res.site_favicon;
     res.og_image_url = res.og_image || "";
     res.allow_registration = res.allow_registration !== undefined ? String(res.allow_registration) : "0";
     res.site_bg_type = res.site_bg_type || "none";
@@ -9230,7 +9231,7 @@ app.get("*", (req, res) => {
     const siteDesc = s.seo_description || s.site_description || "Next-Generation Proxmox VE VPS Cloud Management Platform";
     const ogImg = s.og_image || s.site_icon || "/arixvm-logo.png";
     const iconImg = s.site_icon || "/arixvm-logo.png";
-    const favIcon = s.site_favicon || iconImg;
+    const favIcon = (s.site_favicon && s.site_favicon !== "/favicon.ico") ? s.site_favicon : iconImg;
     const brandHtml = `<img class="brand-logo-img" src="${iconImg}" alt="${siteName}" style="width:34px;height:34px;border-radius:9px;object-fit:cover"><span>${siteName}</span>`;
 
     let html = rawHtml
@@ -9239,7 +9240,7 @@ app.get("*", (req, res) => {
       .replace(/<meta property="og:title"[^>]*>/i, `<meta property="og:title" content="${siteTitle}">`)
       .replace(/<meta property="og:description"[^>]*>/i, `<meta property="og:description" content="${siteDesc}">`)
       .replace(/<meta property="og:image"[^>]*>/i, `<meta property="og:image" content="${ogImg}">`)
-      .replace(/<link rel="icon"[^>]*>/i, favIcon ? `<link rel="icon" href="${favIcon}">` : '$&')
+      .replace(/<link rel="icon"[^>]*>/i, favIcon ? `<link rel="icon" type="image/png" href="${favIcon}?v=2" id="siteFaviconLink">` : '$&')
       .replace(/<div class="brand"><span class="brand-mark">[\s\S]*?<\/div>/i, `<div class="brand">${brandHtml}</div>`);
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
