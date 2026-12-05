@@ -5196,16 +5196,36 @@ app.get("/api/admin/update-check", requireAuth, requireAdmin, async (req, res) =
 });
 
 let _cfTunnelProc = null;
-function startCloudflareTunnel() {
+async function startCloudflareTunnel() {
   const token = String(process.env.CLOUDFLARE_TUNNEL_TOKEN || "").trim();
-  if (!token) return;
-  const candidates = [
-    path.join(__dirname, "cloudflared-linux-amd64"),
-    path.join(__dirname, "cloudflared"),
-    "cloudflared"
-  ];
-  const bin = candidates.find(c => c === "cloudflared" || fs.existsSync(c));
-  if (bin !== "cloudflared") {
+  if (!token) {
+    console.log("[Cloudflare Tunnel] CLOUDFLARE_TUNNEL_TOKEN not set in .env; skipping tunnel.");
+    return;
+  }
+  const localBin = path.join(__dirname, process.platform === "win32" ? "cloudflared.exe" : "cloudflared-linux-amd64");
+  const candidates = [localBin, path.join(__dirname, "cloudflared"), "cloudflared"];
+  let bin = candidates.find(c => c !== "cloudflared" && fs.existsSync(c));
+  if (!bin) {
+    // Check if cloudflared is in PATH; if not on Linux x64, auto-download it
+    const whichRes = require("child_process").spawnSync("which", ["cloudflared"], { encoding: "utf8" });
+    if (whichRes.status === 0 && whichRes.stdout.trim()) {
+      bin = "cloudflared";
+    } else if (process.platform === "linux" && process.arch === "x64") {
+      try {
+        console.log("[Cloudflare Tunnel] Downloading cloudflared-linux-amd64...");
+        const resp = await axios.get("https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64", { responseType: "arraybuffer", timeout: 30000 });
+        fs.writeFileSync(localBin, Buffer.from(resp.data));
+        fs.chmodSync(localBin, 0o755);
+        bin = localBin;
+        console.log("[Cloudflare Tunnel] Downloaded cloudflared-linux-amd64 successfully.");
+      } catch (dlErr) {
+        console.warn("[Cloudflare Tunnel] Auto-download failed:", dlErr.message);
+        return;
+      }
+    } else {
+      bin = "cloudflared";
+    }
+  } else {
     try { fs.chmodSync(bin, 0o755); } catch {}
   }
   try {
