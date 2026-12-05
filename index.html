@@ -191,13 +191,26 @@ body, .sidebar, .topbar, .panel, .stat, .server-card, .settings-card, .profile-h
   position: fixed;
   inset: 0 auto 0 0;
   width: 256px;
+  height: 100vh;
+  height: 100dvh;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--line);
-  padding: 20px 14px;
+  padding: 16px 14px 14px;
   display: flex;
   flex-direction: column;
   z-index: 50;
   transition: transform var(--transition), background var(--transition);
+}
+#sidebarNavContainer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 6px;
+}
+#sidebarNavContainer::-webkit-scrollbar {
+  display: none;
 }
 .sidebar-backdrop {
   display: none;
@@ -268,7 +281,7 @@ body, .sidebar, .topbar, .panel, .stat, .server-card, .settings-card, .profile-h
   letter-spacing: 0.1em;
   color: var(--muted);
   font-weight: 600;
-  padding: 16px 12px 6px;
+  padding: 12px 12px 4px;
   text-transform: uppercase;
 }
 .nav button {
@@ -276,12 +289,12 @@ body, .sidebar, .topbar, .panel, .stat, .server-card, .settings-card, .profile-h
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 9px 12px;
+  padding: 7.5px 12px;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
   text-align: left;
-  margin: 2px 0;
+  margin: 1.5px 0;
   font-weight: 500;
   font-size: 13.5px;
   border: 1px solid transparent;
@@ -470,8 +483,9 @@ body, .sidebar, .topbar, .panel, .stat, .server-card, .settings-card, .profile-h
 }
 .side-bottom {
   margin-top: auto;
+  flex-shrink: 0;
   border-top: 1px solid var(--line);
-  padding: 12px 6px 0;
+  padding: 10px 6px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -5830,7 +5844,10 @@ function updateSidebarForPage(snapCount) {
 
 function shell() {
   $("#root").innerHTML = `<div class="app"><div class="sidebar-backdrop" id="sidebarBackdrop"></div><aside class="sidebar" id="sidebar"><div class="sidebar-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><div data-page="overview" style="display:contents">${renderBrandLogo()}</div><button type="button" class="btn ghost small sidebar-close-btn" id="sidebarCloseBtn" style="display:none;color:var(--muted);padding:4px 8px;font-size:20px;line-height:1;border-radius:6px" title="Close navigation menu">&times;</button></div><div id="sidebarNavContainer">${renderDefaultSidebarNav()}</div><div class="side-bottom"><div class="user-mini" data-page="profile" style="cursor:pointer" title="Manage your account profile">${renderUserAvatar(state.user, "avatar")}<div style="min-width:0;flex:1"><div style="font-weight:700" id="sidebarUsername">${esc(state.user.username)}</div><div class="small muted" style="text-transform:capitalize">${esc(state.user.role)}</div></div><button class="btn ghost" id="logoutBtn" style="margin-left:auto;padding:7px 10px" title="Sign out">${ico("logout")}</button></div></div></aside><main class="main"><header class="topbar"><button class="btn ghost mobile-menu" id="menuBtn" aria-label="Toggle navigation menu">${ico("menu")}</button><div class="crumb" id="crumb">Overview</div><div class="top-right">${getFooterSettings().websiteUrl ? `<a href="${esc(getFooterSettings().websiteUrl)}" target="_blank" rel="noopener noreferrer" class="topbar-icon-btn" title="Website">${ico("globe")}</a>` : ""}${getFooterSettings().discordUrl ? `<a href="${esc(getFooterSettings().discordUrl)}" target="_blank" rel="noopener noreferrer" class="topbar-icon-btn" title="Discord">${ico("discord")}</a>` : ""}<button type="button" class="topbar-icon-btn" id="themeToggleBtn" title="Toggle Dark / Light theme" aria-label="Toggle dark theme">${(document.documentElement.getAttribute("data-theme") === "dark") ? ico("sun") : ico("moon")}</button><div data-page="profile" id="topbarAvatarBtn" style="cursor:pointer;display:inline-flex;align-items:center" title="Account profile & settings">${renderUserAvatar(state.user, "avatar")}</div></div></header><div id="nodeAlertContainer" class="node-alerts-wrapper" style="display:none"></div><div class="content" id="content"></div>${renderSiteFooter()}</main></div>`;
-  $("#root").addEventListener("click", handleRootClick);
+  if (!$("#root")._arixClickBound) {
+    $("#root").addEventListener("click", handleRootClick);
+    $("#root")._arixClickBound = true;
+  }
   $("#logoutBtn").onclick = logout;
   const themeBtn = $("#themeToggleBtn");
   if (themeBtn) {
@@ -5995,7 +6012,10 @@ async function loadDashboard() {
   initSocketConnection();
 }
 
+let _renderSeq = 0;
 async function renderPage(opts = {}) {
+  const mySeq = ++_renderSeq;
+  const targetPage = state.page;
   const adminOnlyPages = ["templates", "users", "nodes", "node-details", "create-vps", "assign", "tasks", "logs", "settings", "api-keys"];
   if (adminOnlyPages.includes(state.page) && state.user?.role !== "admin") {
     state.page = "overview";
@@ -6029,24 +6049,37 @@ async function renderPage(opts = {}) {
   const c = $("#content");
   c.innerHTML = renderSkeleton(); // Show skeleton loader
 
+  const cProxy = new Proxy(c, {
+    set(t, p, v) {
+      if (p === "innerHTML" && mySeq !== _renderSeq) return true;
+      t[p] = v;
+      return true;
+    },
+    get(t, p) {
+      const v = t[p];
+      return typeof v === "function" ? v.bind(t) : v;
+    }
+  });
   try {
-    if (state.page === "overview") await overview(c);
-    else if (state.page === "servers") await serversPage(c);
-    else if (state.page === "status") await statusPage(c);
-    else if (state.page === "webhooks") await webhooksPage(c);
-    else if (state.page === "profile") await profilePage(c);
-    else if (state.page === "vps") await vpsDashboardPage(c);
-    else if (state.page === "templates") await templatesPage(c);
-    else if (state.page === "users") await usersPage(c);
-    else if (state.page === "api-keys") await apiKeysPage(c);
-    else if (state.page === "nodes") await nodesPage(c);
-    else if (state.page === "node-details") await nodeDashboardPage(c);
-    else if (state.page === "create-vps") await createVpsPage(c);
-    else if (state.page === "assign") await assignPage(c);
-    else if (state.page === "tasks") await tasksPage(c);
-    else if (state.page === "logs") await logsPage(c);
-    else if (state.page === "settings") await settingsPage(c);
+    if (targetPage === "overview") await overview(cProxy);
+    else if (targetPage === "servers") await serversPage(cProxy);
+    else if (targetPage === "status") await statusPage(cProxy);
+    else if (targetPage === "webhooks") await webhooksPage(cProxy);
+    else if (targetPage === "profile") await profilePage(cProxy);
+    else if (targetPage === "vps") await vpsDashboardPage(cProxy);
+    else if (targetPage === "templates") await templatesPage(cProxy);
+    else if (targetPage === "users") await usersPage(cProxy);
+    else if (targetPage === "api-keys") await apiKeysPage(cProxy);
+    else if (targetPage === "nodes") await nodesPage(cProxy);
+    else if (targetPage === "node-details") await nodeDashboardPage(cProxy);
+    else if (targetPage === "create-vps") await createVpsPage(cProxy);
+    else if (targetPage === "assign") await assignPage(cProxy);
+    else if (targetPage === "tasks") await tasksPage(cProxy);
+    else if (targetPage === "logs") await logsPage(cProxy);
+    else if (targetPage === "settings") await settingsPage(cProxy);
+    if (mySeq !== _renderSeq) return;
   } catch (e) {
+    if (mySeq !== _renderSeq) return;
     if (e.isNodeDown && state.user?.role === "admin") {
       c.innerHTML = `
         <div class="panel" style="text-align:center;padding:56px 24px">
