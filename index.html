@@ -14437,7 +14437,7 @@ async function settingsPage(c) {
             <div style="background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px">
               <div class="browser-tab-preview">
                 <div class="browser-tab-icon">
-                  <img src="${esc(siteFav)}" id="mockFaviconImg" alt="fav" onerror="this.src='/favicon.ico'">
+                  <img src="${esc(siteFav)}" id="mockFaviconImg" alt="fav" onerror="this.src='/arixvm-logo.png'">
                 </div>
                 <div class="browser-tab-title" id="mockTabTitleText">${esc(siteName)} — Cloud & VPS Management Panel</div>
               </div>
@@ -14760,7 +14760,7 @@ function initSettingsControllers() {
     const desc = inpSiteDesc?.value?.trim() || "Manage your Proxmox virtual servers.";
     const seo = inpSeoDesc?.value?.trim() || desc;
     const icon = inpSiteIcon?.value?.trim() || "";
-    const fav = inpSiteFavicon?.value?.trim() || "/favicon.ico";
+    const fav = inpSiteFavicon?.value?.trim() || "/arixvm-logo.png";
     const og = inpOgImage?.value?.trim() || "";
 
     // 1. Sidebar live preview
@@ -15147,7 +15147,7 @@ function initSettingsControllers() {
         site_name: inpSiteName?.value?.trim() || "ArixVM",
         site_description: inpSiteDesc?.value?.trim() || "",
         site_icon_url: inpSiteIcon?.value?.trim() || "",
-        site_favicon_url: inpSiteFavicon?.value?.trim() || "/favicon.ico",
+        site_favicon_url: inpSiteFavicon?.value?.trim() || "/arixvm-logo.png",
         og_image_url: inpOgImage?.value?.trim() || "",
         seo_description: inpSeoDesc?.value?.trim() || "",
         allow_registration: inpAllowReg?.value || "0",

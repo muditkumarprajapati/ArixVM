@@ -714,7 +714,7 @@ CREATE TABLE IF NOT EXISTS user_webhook_logs (
 CREATE INDEX IF NOT EXISTS idx_user_webhook_logs_user ON user_webhook_logs(user_id, created_at);
 `);
 
-try { db.exec("ALTER TABLE servers ADD COLUMN expiry_warned_at TEXT DEFAULT NULL"); } catch (_) {}
+try { db.exec("ALTER TABLE servers ADD COLUMN expiry_warned_at TEXT DEFAULT NULL"); } catch (_) { }
 
 // Auto-migrate any existing discord_* placeholder usernames into user_identities if not already mapped
 try {
@@ -2002,7 +2002,7 @@ function setSetting(key, value) {
 function getPublicSettings() {
   const all = getSettings();
   const icon = all.site_icon !== undefined ? all.site_icon : DEFAULT_SITE_LOGO;
-  const fav = all.site_favicon !== undefined ? all.site_favicon : (icon || DEFAULT_SITE_LOGO);
+  const fav = (all.site_favicon && all.site_favicon !== "/favicon.ico") ? all.site_favicon : (icon || "/arixvm-logo.png");
   return {
     site_name: all.site_name || "ArixVM",
     site_description: all.site_description || "",
@@ -5220,7 +5220,7 @@ function startCloudflareTunnel() {
     });
     const stopTunnel = () => {
       if (_cfTunnelProc && !_cfTunnelProc.killed) {
-        try { _cfTunnelProc.kill(); } catch {}
+        try { _cfTunnelProc.kill(); } catch { }
       }
     };
     process.once("SIGINT", stopTunnel);
@@ -5326,7 +5326,7 @@ async function dispatchUserVpsEvent(serverId, event, extra = {}) {
 app.get("/api/webhooks", requireAuth, (req, res) => {
   const webhooks = db.prepare("SELECT * FROM user_webhooks WHERE user_id = ? ORDER BY id DESC").all(req.user.id).map(w => {
     let parsed = [];
-    try { parsed = JSON.parse(w.events || "[]"); } catch {}
+    try { parsed = JSON.parse(w.events || "[]"); } catch { }
     return { ...w, events: Array.isArray(parsed) ? parsed : [] };
   });
   const logs = db.prepare("SELECT * FROM user_webhook_logs WHERE user_id = ? ORDER BY id DESC LIMIT 60").all(req.user.id);
@@ -9211,6 +9211,7 @@ app.post("/api/servers/:id/power", requireAuth, async (req, res, next) => {
 });
 
 app.get("/arixvm-logo.png", (req, res) => res.sendFile(path.join(__dirname, "public", "arixvm-logo.png")));
+app.get("/favicon.ico", (req, res) => res.sendFile(path.join(__dirname, "public", "arixvm-logo.png")));
 app.use("/os", express.static(path.join(__dirname, "public", "os")));
 
 app.get("*", (req, res) => {
