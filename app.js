@@ -5199,9 +5199,18 @@ let _cfTunnelProc = null;
 function startCloudflareTunnel() {
   const token = String(process.env.CLOUDFLARE_TUNNEL_TOKEN || "").trim();
   if (!token) return;
+  const candidates = [
+    path.join(__dirname, "cloudflared-linux-amd64"),
+    path.join(__dirname, "cloudflared"),
+    "cloudflared"
+  ];
+  const bin = candidates.find(c => c === "cloudflared" || fs.existsSync(c));
+  if (bin !== "cloudflared") {
+    try { fs.chmodSync(bin, 0o755); } catch {}
+  }
   try {
-    console.log("[Cloudflare Tunnel] Starting cloudflared tunnel...");
-    _cfTunnelProc = spawn("cloudflared", ["tunnel", "--no-autoupdate", "run", "--token", token], {
+    console.log(`[Cloudflare Tunnel] Starting ${bin} tunnel...`);
+    _cfTunnelProc = spawn(bin, ["tunnel", "--no-autoupdate", "run", "--token", token], {
       stdio: ["ignore", "pipe", "pipe"]
     });
     _cfTunnelProc.stdout.on("data", d => {
