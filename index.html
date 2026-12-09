@@ -947,7 +947,14 @@ html[data-theme="dark"] .stat-row-card.featured .stat-icon {
 }
 .vps-more-menu.open {
   display: flex;
+  z-index: 999;
   animation: pageFadeIn 0.14s ease;
+}
+.card:has(.vps-more-menu.open),
+.panel:has(.vps-more-menu.open) {
+  position: relative;
+  z-index: 60;
+  overflow: visible;
 }
 .vps-more-menu button {
   width: 100%;
