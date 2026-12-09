@@ -4371,7 +4371,7 @@ app.post("/api/servers/:id/reinstall", requireAuth, async (req, res, next) => {
       if (sshKey) createParams["ssh-public-keys"] = sshKey;
       if (onboot) createParams.onboot = 1;
       if (startup) createParams.startup = startup;
-      if (currentConfig.features) createParams.features = currentConfig.features;
+      createParams.features = currentConfig.features || "nesting=1,keyctl=1";
 
       try {
         const createTask = await pve(node, "POST", `/nodes/${encodeURIComponent(pveNode)}/lxc`, createParams);
@@ -6588,7 +6588,7 @@ app.post("/api/admin/servers/create", requireAuth, requireAdmin, async (req, res
 
       const featureList = [];
       if (nesting) featureList.push("nesting=1");
-      if (keyctl) featureList.push("keyctl=1");
+      if (keyctl || (unprivileged && req.body.keyctl === undefined)) featureList.push("keyctl=1");
       if (fuse) featureList.push("fuse=1");
 
       const createParams = {
