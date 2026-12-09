@@ -1,6 +1,6 @@
 {
   "name": "arixvm",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": false,
   "description": "ArixVM — Proxmox VE VPS & Container Management Panel",
   "main": "app.js",
@@ -9,6 +9,7 @@
   },
   "files": [
     "app.js",
+    "updater.js",
     "index.html",
     "bin/",
     "public/",
@@ -25,7 +26,8 @@
   "scripts": {
     "start": "node app.js",
     "setup": "node scripts/setup.js",
-    "update": "node scripts/update.js"
+    "update": "node scripts/update.js",
+    "auto-update": "node updater.js"
   },
   "allowScripts": [
     "better-sqlite3",
